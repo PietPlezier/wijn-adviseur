@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wijn-Spijs Adviseur</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 30%, #4a1942 60%, #1a0a2e 100%);
+            min-height: 100vh;
+            color: #f0e6d3;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem 1rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: #d4a853;
+            text-shadow: 0 2px 8px rgba(212, 168, 83, 0.3);
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            color: #b8a080;
+            font-size: 1rem;
+        }
+
+        .search-section {
+            max-width: 700px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.2rem 1rem 3rem;
+            font-size: 1.1rem;
+            border: 2px solid rgba(212, 168, 83, 0.3);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f0e6d3;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input::placeholder { color: #8a7a6a; }
+        .search-box input:focus {
+            border-color: #d4a853;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.3rem;
+            opacity: 0.5;
+        }
+
+        .categories {
+            max-width: 800px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .cat-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(212, 168, 83, 0.25);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #c0a878;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background: rgba(212, 168, 83, 0.2);
+            border-color: #d4a853;
+            color: #d4a853;
+        }
+
+        .results {
+            max-width: 900px;
+            margin: 1.5rem auto;
+            padding: 0 1rem 3rem;
+        }
+
+        .result-dish {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(212, 168, 83, 0.15);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .result-dish:hover {
+            border-color: rgba(212, 168, 83, 0.35);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .dish-name {
+            font-size: 1.3rem;
+            color: #d4a853;
+            margin-bottom: 0.3rem;
+        }
+
+        .dish-desc {
+            color: #9a8a7a;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .wines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .wine-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.2s;
+        }
+
+        .wine-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .wine-type {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+
+        .type-rood { background: rgba(139, 30, 30, 0.5); color: #f0a0a0; }
+        .type-wit { background: rgba(200, 180, 60, 0.3); color: #e8d880; }
+        .type-rose { background: rgba(200, 100, 120, 0.3); color: #f0b0c0; }
+        .type-mousseux { background: rgba(180, 200, 220, 0.3); color: #d0e0f0; }
+
+        .wine-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e8d8c0;
+            margin-bottom: 0.2rem;
+        }
+
+        .wine-region {
+            font-size: 0.8rem;
+            color: #8a7a6a;
+            margin-bottom: 0.4rem;
+        }
+
+        .wine-why {
+            font-size: 0.8rem;
+            color: #a89880;
+            margin-bottom: 0.5rem;
+            font-style: italic;
+        }
+
+        .wine-price {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #7dbd6a;
+            margin-bottom: 0.4rem;
+        }
+
+        .wine-shops {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .shop-tag {
+            font-size: 0.65rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .shop-leclerc { background: rgba(0, 100, 180, 0.25); color: #70b8e8; }
+        .shop-intermarche { background: rgba(220, 50, 50, 0.2); color: #e88080; }
+        .shop-superu { background: rgba(220, 50, 50, 0.2); color: #f09090; }
+        .shop-carrefour { background: rgba(0, 100, 200, 0.2); color: #80b0e0; }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #8a7a6a;
+        }
+
+        .no-results .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        .welcome {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #8a7a6a;
+        }
+
+        .welcome .icon { font-size: 4rem; margin-bottom: 1rem; }
+        .welcome h2 { color: #b8a080; margin-bottom: 0.5rem; }
+
+        .match-score {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .score-perfect { background: rgba(125, 189, 106, 0.25); color: #7dbd6a; }
+        .score-good { background: rgba(212, 168, 83, 0.25); color: #d4a853; }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #5a4a3a;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6rem; }
+            .wines-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>&#127863; Wijn-Spijs Adviseur</h1>
+        <p>Vind de perfecte betaalbare wijn bij je gerecht</p>
+    </header>
+
+    <div class="search-section">
+        <div class="search-box">
+            <span class="search-icon">&#128270;</span>
+            <input type="text" id="searchInput" placeholder="Typ een gerecht, bijv. 'steak', 'zalm', 'pasta'..." autofocus>
+        </div>
+    </div>
+
+    <div class="categories" id="categories"></div>
+    <div class="results" id="results">
+        <div class="welcome">
+            <div class="icon">&#127863;</div>
+            <h2>Welkom!</h2>
+            <p>Zoek een gerecht of kies een categorie om te beginnen.</p>
+            <p style="margin-top:0.5rem; font-size:0.8rem;">Wijnen beschikbaar bij Leclerc, Intermarch&eacute;, Super U &amp; Carrefour</p>
+        </div>
+    </div>
+
+    <footer>
+        Prijzen zijn indicatief (maart 2026). Beschikbaarheid kan per filiaal verschillen.<br>
+        Drink met mate. Niet verkopen aan minderjarigen.
+    </footer>
+
+<script>
+// === WINE DATABASE ===
+const wines = [
+    // --- ROOD BUDGET ---
+    { id:"cdr1", naam:"C\u00f4tes du Rh\u00f4ne", detail:"C\u00e9lier des Dauphins / Ogier", type:"rood", regio:"Rh\u00f4ne", druif:"Grenache, Syrah", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"bx1", naam:"Bordeaux Rouge", detail:"Mouton Cadet / Baron de Lestac", type:"rood", regio:"Bordeaux", druif:"Merlot, Cabernet Sauvignon", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"bg1", naam:"Beaujolais", detail:"Georges Duboeuf", type:"rood", regio:"Beaujolais", druif:"Gamay", prijs:4, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"cb1", naam:"Corbi\u00e8res", detail:"Cave de Roquebrun / Ch. Ollieux Romanis", type:"rood", regio:"Languedoc", druif:"Carignan, Syrah, Grenache", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour"] },
+    { id:"mn1", naam:"Minervois", detail:"Ch\u00e2teau Villerambert Julien", type:"rood", regio:"Languedoc", druif:"Syrah, Grenache", prijs:4, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"ch1", naam:"Cahors", detail:"Ch\u00e2teau Lagrezi\u00e8re", type:"rood", regio:"Sud-Ouest", druif:"Malbec", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Super U"] },
+    { id:"po1", naam:"Pays d'Oc Merlot", detail:"JP Chenet / Roche Mazi\u00e8re", type:"rood", regio:"Languedoc", druif:"Merlot", prijs:2.8, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"po2", naam:"Pays d'Oc Cabernet Sauvignon", detail:"Roche Mazi\u00e8re", type:"rood", regio:"Languedoc", druif:"Cabernet Sauvignon", prijs:2.8, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"po3", naam:"Pays d'Oc Syrah", detail:"Les Vignerons de la M\u00e9diterran\u00e9e", type:"rood", regio:"Languedoc", druif:"Syrah", prijs:2.8, winkels:["Leclerc","Intermarch\u00e9","Carrefour"] },
+    { id:"md1", naam:"M\u00e9doc", detail:"Ch\u00e2teau Blaignan / La Tour de By", type:"rood", regio:"Bordeaux", druif:"Cabernet Sauvignon, Merlot", prijs:6, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"ct1", naam:"Chinon", detail:"Domaine Couly-Dutheil", type:"rood", regio:"Loire", druif:"Cabernet Franc", prijs:5.5, winkels:["Leclerc","Intermarch\u00e9","Super U"] },
+    { id:"st1", naam:"Saint-Chinian", detail:"Cave de Roquebrun", type:"rood", regio:"Languedoc", druif:"Syrah, Grenache, Mourv\u00e8dre", prijs:4, winkels:["Leclerc","Carrefour"] },
+    { id:"vt1", naam:"Ventoux", detail:"Famille Perrin / Ogier", type:"rood", regio:"Rh\u00f4ne", druif:"Grenache, Syrah", prijs:4, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"bp1", naam:"Bourgueil", detail:"Domaine Lamaye", type:"rood", regio:"Loire", druif:"Cabernet Franc", prijs:5, winkels:["Leclerc","Super U"] },
+    { id:"ft1", naam:"Fitou", detail:"Cave de Mont Tauch", type:"rood", regio:"Languedoc", druif:"Carignan, Grenache", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour"] },
+    { id:"mad1", naam:"Madiran", detail:"Ch\u00e2teau Montus petit prix", type:"rood", regio:"Sud-Ouest", druif:"Tannat", prijs:5, winkels:["Leclerc","Intermarch\u00e9","Super U"] },
+    { id:"bg2", naam:"Beaujolais-Villages", detail:"Louis Jadot / Mommessin", type:"rood", regio:"Beaujolais", druif:"Gamay", prijs:5.5, winkels:["Leclerc","Carrefour","Super U","Intermarch\u00e9"] },
+    { id:"cdp1", naam:"C\u00f4tes de Provence Rouge", detail:"Estandon", type:"rood", regio:"Provence", druif:"Syrah, Grenache", prijs:5, winkels:["Leclerc","Carrefour"] },
+    { id:"bz1", naam:"Buzet", detail:"Vignerons de Buzet", type:"rood", regio:"Sud-Ouest", druif:"Merlot, Cabernet", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Super U","Carrefour"] },
+    { id:"bl1", naam:"Blaye C\u00f4tes de Bordeaux", detail:"Ch\u00e2teau Haut-Colombier", type:"rood", regio:"Bordeaux", druif:"Merlot, Cabernet Sauvignon", prijs:5, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"pn1", naam:"Pays d'Oc Pinot Noir", detail:"JP Chenet", type:"rood", regio:"Languedoc", druif:"Pinot Noir", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+
+    // --- WIT BUDGET ---
+    { id:"mu1", naam:"Muscadet S\u00e8vre et Maine", detail:"Domaine de la Tourmaline", type:"wit", regio:"Loire", druif:"Melon de Bourgogne", prijs:4, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"gs1", naam:"C\u00f4tes de Gascogne Blanc", detail:"Domaine Tariquet / UBY", type:"wit", regio:"Sud-Ouest", druif:"Colombard, Ugni Blanc", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"edm1", naam:"Entre-Deux-Mers", detail:"Ch\u00e2teau Bonnet", type:"wit", regio:"Bordeaux", druif:"Sauvignon Blanc, S\u00e9millon", prijs:4.5, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"pw1", naam:"Pays d'Oc Chardonnay", detail:"Roche Mazi\u00e8re / JP Chenet", type:"wit", regio:"Languedoc", druif:"Chardonnay", prijs:2.8, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"pw2", naam:"Pays d'Oc Sauvignon Blanc", detail:"Roche Mazi\u00e8re", type:"wit", regio:"Languedoc", druif:"Sauvignon Blanc", prijs:2.8, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"ar1", naam:"Alsace Riesling", detail:"Hugel / Trimbach (cuvee)", type:"wit", regio:"Alsace", druif:"Riesling", prijs:5.5, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"ar2", naam:"Alsace Pinot Blanc", detail:"Cave de Ribeauvill\u00e9", type:"wit", regio:"Alsace", druif:"Pinot Blanc", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour"] },
+    { id:"vv1", naam:"Vouvray", detail:"Domaine Huet (sec)", type:"wit", regio:"Loire", druif:"Chenin Blanc", prijs:5.5, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"mb1", naam:"Macon Blanc / M\u00e2con-Villages", detail:"Louis Latour / Cave de Vir\u00e9", type:"wit", regio:"Bourgogne", druif:"Chardonnay", prijs:6, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"pc1", naam:"Picpoul de Pinet", detail:"Cave de l'Ormarine", type:"wit", regio:"Languedoc", druif:"Picpoul", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"ag1", naam:"Alsace Gewurztraminer", detail:"Cave de Ribeauvill\u00e9", type:"wit", regio:"Alsace", druif:"Gewurztraminer", prijs:5.5, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"sb1", naam:"Sancerre", detail:"Domaine Lucien Crochet (petit)", type:"wit", regio:"Loire", druif:"Sauvignon Blanc", prijs:8, winkels:["Leclerc","Carrefour"] },
+    { id:"vy1", naam:"Viognier Pays d'Oc", detail:"Roche Mazi\u00e8re / JP Chenet", type:"wit", regio:"Languedoc", druif:"Viognier", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"bxb1", naam:"Bordeaux Blanc Sec", detail:"Mouton Cadet / Dourthe", type:"wit", regio:"Bordeaux", druif:"Sauvignon Blanc, S\u00e9millon", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"tr1", naam:"Touraine Sauvignon", detail:"Domaine de la Charmoise", type:"wit", regio:"Loire", druif:"Sauvignon Blanc", prijs:4.5, winkels:["Leclerc","Intermarch\u00e9","Super U"] },
+    { id:"cb2", naam:"Chablis", detail:"La Chabl. / William F\u00e8vre", type:"wit", regio:"Bourgogne", druif:"Chardonnay", prijs:8, winkels:["Leclerc","Carrefour","Super U"] },
+
+    // --- ROSÉ ---
+    { id:"ro1", naam:"C\u00f4tes de Provence Ros\u00e9", detail:"Ch\u00e2teau Minuty (Prestige) / Estandon", type:"ros\u00e9", regio:"Provence", druif:"Grenache, Cinsault", prijs:5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"ro2", naam:"Pays d'Oc Ros\u00e9", detail:"JP Chenet / Roche Mazi\u00e8re", type:"ros\u00e9", regio:"Languedoc", druif:"Grenache, Syrah", prijs:2.8, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"ro3", naam:"Tavel Ros\u00e9", detail:"Domaine de la Mordor\u00e9e (cuvee)", type:"ros\u00e9", regio:"Rh\u00f4ne", druif:"Grenache, Cinsault", prijs:6, winkels:["Leclerc","Carrefour"] },
+    { id:"ro4", naam:"Cabernet d'Anjou", detail:"Domaine de Terrebrune", type:"ros\u00e9", regio:"Loire", druif:"Cabernet Franc", prijs:3.5, winkels:["Leclerc","Intermarch\u00e9","Super U","Carrefour"] },
+
+    // --- MOUSSEUX ---
+    { id:"sp1", naam:"Cr\u00e9mant de Loire", detail:"Ackerman / Monmousseau", type:"mousseux", regio:"Loire", druif:"Chenin Blanc", prijs:5.5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"sp2", naam:"Cr\u00e9mant d'Alsace", detail:"Arthur Metz / Wolfberger", type:"mousseux", regio:"Alsace", druif:"Pinot Blanc", prijs:5, winkels:["Leclerc","Intermarch\u00e9","Carrefour","Super U"] },
+    { id:"sp3", naam:"Cr\u00e9mant de Bourgogne", detail:"Louis Bouillot / Parigot", type:"mousseux", regio:"Bourgogne", druif:"Chardonnay, Pinot Noir", prijs:6, winkels:["Leclerc","Carrefour","Super U"] },
+    { id:"sp4", naam:"Blanquette de Limoux", detail:"Sieur d'Arques", type:"mousseux", regio:"Languedoc", druif:"Mauzac", prijs:5, winkels:["Leclerc","Intermarch\u00e9","Carrefour"] },
+    { id:"sp5", naam:"Clairette de Die", detail:"Jaillance", type:"mousseux", regio:"Rh\u00f4ne", druif:"Muscat, Clairette", prijs:4.5, winkels:["Leclerc","Carrefour","Super U"] },
+
+    // --- ZOET ---
+    { id:"zw1", naam:"Monbazillac", detail:"Ch\u00e2teau Monbazillac", type:"wit", regio:"Sud-Ouest", druif:"S\u00e9millon, Muscadelle", prijs:6, winkels:["Leclerc","Intermarch\u00e9","Super U"], zoet:true },
+    { id:"zw2", naam:"Muscat de Rivesaltes", detail:"Cazes / Arnaud de Villeneuve", type:"wit", regio:"Roussillon", druif:"Muscat", prijs:5, winkels:["Leclerc","Carrefour","Super U"], zoet:true },
+    { id:"zw3", naam:"C\u00f4teaux du Layon", detail:"Domaine Ogereau", type:"wit", regio:"Loire", druif:"Chenin Blanc", prijs:6, winkels:["Leclerc","Intermarch\u00e9","Super U"], zoet:true },
+];
+
+// === DISH DATABASE ===
+const dishes = [
+    // VLEES - RUND
+    { naam:"Biefstuk / Steak", cat:"vlees", tags:["biefstuk","steak","entrecote","bavette","rib-eye","ribeye","rundvlees","rund","beef"], wijnIds:["cdr1","bx1","md1","cb1","po2"], waarom:{"cdr1":"Fruitige Grenache complementeert gegrild vlees","bx1":"Klassieke combinatie, tannines bij rood vlees","md1":"Stevige Cabernet past bij de smaak","cb1":"Kruidige ondertoon bij gegrild","po2":"Eenvoudige Cabernet, goede prijs"} },
+    { naam:"Boeuf Bourguignon", cat:"vlees", tags:["bourguignon","stoofvlees","boeuf","runderstoofpot","stoofpot rund"], wijnIds:["pn1","cdr1","bx1","vt1"], waarom:{"pn1":"Pinot Noir is de klassieke keuze bij dit Bourgondisch gerecht","cdr1":"Fruitige Rh\u00f4ne-blend past bij de rijke saus","bx1":"Stevige Bordeaux complementeert gestoofd vlees","vt1":"Zachte tannines bij langzaam gegaard vlees"} },
+    { naam:"Hamburger", cat:"vlees", tags:["hamburger","burger","gehakt"], wijnIds:["po1","bx1","bz1","cdr1"], waarom:{"po1":"Soepele Merlot past bij gehakt, betaalbaar","bx1":"Bordeaux blend gaat goed met burgers","bz1":"Fruity Buzet bij de kruiding","cdr1":"Veelzijdige rode Rh\u00f4ne"} },
+    { naam:"Lamsbout / Lamsvlees", cat:"vlees", tags:["lam","lamsbout","lamskotelet","lamsrack","lamsvlees","gigot"], wijnIds:["md1","ch1","cdr1","st1","cb1"], waarom:{"md1":"M\u00e9doc is de perfecte partner voor lam","ch1":"Krachtige Malbec bij het robuuste lam","cdr1":"Grenache-Syrah bij kruiden en lam","st1":"Garrigue-kruiden passen bij lam","cb1":"Mediterrane kruiden matchen"} },
+    { naam:"Varkenshaas / Varkensvlees", cat:"vlees", tags:["varken","varkenshaas","varkensgebraad","schnitzel","karbonade","kotelet","pork"], wijnIds:["bg1","ct1","vt1","pn1","ro3"], waarom:{"bg1":"Licht fruitige Gamay bij zacht varkensvlees","ct1":"Elegante Cabernet Franc complementeert","vt1":"Zachte rode Rh\u00f4ne bij de subtiele smaken","pn1":"Lichte Pinot Noir bij varkenshaas","ro3":"Stevige Tavel ros\u00e9 als alternatief"} },
+    { naam:"Eend / Canard", cat:"vlees", tags:["eend","canard","eendenborst","confit","magret"], wijnIds:["ch1","mad1","bx1","bl1","ct1"], waarom:{"ch1":"Krachtige Malbec bij rijke eend","mad1":"Tannat past bij confit","bx1":"Bordeaux bij de vettigheid van eend","bl1":"Merlot-dominant blend bij de smaak","ct1":"Cabernet Franc bij eendenborst"} },
+    { naam:"Kip / Poulet", cat:"vlees", tags:["kip","poulet","kipfilet","kippenbout","chicken","gebraden kip","rotisserie"], wijnIds:["bg1","pw1","vt1","edm1","gs1"], waarom:{"bg1":"Lichte Gamay bij witte kip","pw1":"Chardonnay bij gebraden kip","vt1":"Zachte rode wijn bij kip","edm1":"Frisse witte Bordeaux bij kipfilet","gs1":"Aromatisch en fris bij kip"} },
+    { naam:"Konijn / Lapin", cat:"vlees", tags:["konijn","lapin","wild konijn"], wijnIds:["ct1","bg2","pn1","vt1"], waarom:{"ct1":"Chinon Cabernet Franc is klassiek bij konijn","bg2":"Gamay bij de zachte smaken","pn1":"Lichte Pinot Noir complementeert","vt1":"Rh\u00f4ne bij gestoofd konijn"} },
+    { naam:"Wild / Gibier (hert, zwijn, ree)", cat:"vlees", tags:["wild","hert","zwijn","everzwijn","ree","gibier","wildstoofpot","hertenvlees"], wijnIds:["ch1","mad1","cb1","md1","ft1"], waarom:{"ch1":"Krachtige Malbec bij de intense smaken van wild","mad1":"Stevige Tannat bij grofwild","cb1":"Corbi\u00e8res bij de kruidige smaken","md1":"Gestructureerde Bordeaux bij hert","ft1":"Rustieke Fitou bij stoofpot"} },
+    { naam:"Goulash / Goelasch", cat:"vlees", tags:["goulash","goelasch","hongaarse","paprika stoofpot"], wijnIds:["cdr1","cb1","po3","vt1"], waarom:{"cdr1":"Kruidige Rh\u00f4ne bij de paprika","cb1":"Stevige Corbi\u00e8res bij de stoofpot","po3":"Syrah bij de warmte van paprika","vt1":"Zachte wijn bij lang gegaard"} },
+    { naam:"Gehaktballen / Boulettes", cat:"vlees", tags:["gehaktbal","gehaktballen","boulette","albondigas","polpette"], wijnIds:["po1","bz1","cdr1","bg1"], waarom:{"po1":"Soepele Merlot bij tomatensaus","bz1":"Fruity bij kruidige gehaktballen","cdr1":"Veelzijdig bij verschillende bereidingen","bg1":"Lichte Gamay bij zachte smaken"} },
+
+    // VIS & ZEEVRUCHTEN
+    { naam:"Zalm / Saumon", cat:"vis", tags:["zalm","saumon","zalmfilet","gerookte zalm"], wijnIds:["pw1","mb1","pn1","ro1","gs1"], waarom:{"pw1":"Chardonnay bij de rijkheid van zalm","mb1":"Bourgogne Chardonnay complementeert","pn1":"Lichte Pinot Noir bij zalm is verrassend goed","ro1":"Provence ros\u00e9 bij de vettigheid","gs1":"Fris en aromatisch bij gegrilde zalm"} },
+    { naam:"Tonijn / Thon", cat:"vis", tags:["tonijn","thon","tuna"], wijnIds:["ro1","pn1","pw2","cdr1"], waarom:{"ro1":"Ros\u00e9 bij tonijnsteak","pn1":"Lichte rode wijn bij de stevigheid van tonijn","pw2":"Sauvignon Blanc bij rauwe tonijn","cdr1":"Lichte rode Rh\u00f4ne bij gegrilde tonijn"} },
+    { naam:"Kabeljauw / Cabillaud", cat:"vis", tags:["kabeljauw","cabillaud","morue","cod"], wijnIds:["mu1","pw2","pc1","edm1","tr1"], waarom:{"mu1":"Muscadet is perfect bij witte vis","pw2":"Frisse Sauvignon bij delicate vis","pc1":"Minerale Picpoul complementeert","edm1":"Bordeaux blanc bij de zachtheid","tr1":"Loire Sauvignon bij de fijne smaak"} },
+    { naam:"Garnalen / Crevettes", cat:"vis", tags:["garnaal","garnalen","crevette","scampi","gamba","shrimp"], wijnIds:["mu1","gs1","pw2","pc1","sp2"], waarom:{"mu1":"Muscadet is de klassieke keuze bij garnalen","gs1":"Fris en aromatisch bij schelpdieren","pw2":"Sauvignon bij de zoete garnaalsmaak","pc1":"Mineraal bij zeevruchten","sp2":"Bubbels bij garnalen als feestelijk"} },
+    { naam:"Mosselen / Moules", cat:"vis", tags:["mossel","mosselen","moules","moules-frites"], wijnIds:["mu1","edm1","pc1","gs1","pw2"], waarom:{"mu1":"Muscadet is DE wijn bij mosselen","edm1":"Frisse witte Bordeaux bij moules-frites","pc1":"Picpoul de Pinet bij Mediterrane mosselen","gs1":"Gasconse frisheid bij mosselen","pw2":"Sauvignon bij de roomsaus"} },
+    { naam:"Oesters / Hu\u00eetres", cat:"vis", tags:["oester","oesters","hu\u00eetres","oyster"], wijnIds:["mu1","cb2","sp2","pc1"], waarom:{"mu1":"Muscadet is ideaal bij oesters","cb2":"Chablis is de ultieme oesterwijn","sp2":"Cr\u00e9mant bij feestelijke oesters","pc1":"Minerale Picpoul bij de ziltigheid"} },
+    { naam:"Dorade / Zeebrasem", cat:"vis", tags:["dorade","zeebrasem","daurade","bream"], wijnIds:["pc1","gs1","edm1","ro1","pw2"], waarom:{"pc1":"Picpoul bij de mediterrane smaak","gs1":"Aromatisch bij gegrilde vis","edm1":"Bordeaux blanc bij de fijnheid","ro1":"Ros\u00e9 bij zomerse bereiding","pw2":"Sauvignon bij kruiden"} },
+    { naam:"Zeebaars / Bar / Loup de mer", cat:"vis", tags:["zeebaars","bar","loup","loup de mer","sea bass"], wijnIds:["cb2","sb1","mu1","pc1","ar1"], waarom:{"cb2":"Chablis bij de delicate smaak","sb1":"Sancerre bij de fijnheid","mu1":"Muscadet bij de elegantie","pc1":"Minerale Picpoul complementeert","ar1":"Riesling bij de subtiele smaken"} },
+    { naam:"Plateau de fruits de mer", cat:"vis", tags:["plateau","fruits de mer","zeevruchten","schaal","schelpdieren","kreeft","langoustine"], wijnIds:["mu1","cb2","sp1","pc1","gs1"], waarom:{"mu1":"Muscadet bij het hele plateau","cb2":"Chablis bij de verscheidenheid","sp1":"Cr\u00e9mant voor een feestelijk plateau","pc1":"Picpoul bij alle schelpdieren","gs1":"Frisheid bij het geheel"} },
+    { naam:"Fish & Chips / Gebakken vis", cat:"vis", tags:["fish and chips","gebakken vis","gefrituurde vis","kibbeling","fish chips"], wijnIds:["mu1","gs1","pw2","ro2","sp2"], waarom:{"mu1":"Muscadet snijdt door het gebakken","gs1":"Frisheid als contrast","pw2":"Sauvignon Blanc frist op","ro2":"Betaalbare ros\u00e9 bij casual vis","sp2":"Bubbels maken alles feestelijk"} },
+    { naam:"Sushi / Sashimi", cat:"vis", tags:["sushi","sashimi","japans","maki"], wijnIds:["pw2","mu1","sp2","ar1","gs1"], waarom:{"pw2":"Sauvignon Blanc bij de delicate smaken","mu1":"Mineraal en fris bij rauwe vis","sp2":"Bubbels bij de variatie","ar1":"Droge Riesling bij de umami","gs1":"Lichtvoetig en aromatisch"} },
+
+    // PASTA & ITALIAANS
+    { naam:"Pasta Bolognese / Spaghetti", cat:"pasta", tags:["bolognese","spaghetti","pasta","ragu","tagliatelle","penne"], wijnIds:["po1","bx1","cdr1","bz1","cb1"], waarom:{"po1":"Soepele Merlot bij tomatensaus en gehakt","bx1":"Bordeaux past bij de rijkheid","cdr1":"Rh\u00f4ne complementeert de saus","bz1":"Fruity Buzet bij bolognese","cb1":"Corbi\u00e8res bij de tomaatkruiden"} },
+    { naam:"Pasta Carbonara", cat:"pasta", tags:["carbonara","pasta","spaghetti carbonara"], wijnIds:["pw1","gs1","edm1","bg1","ar2"], waarom:{"pw1":"Chardonnay bij de romigheid","gs1":"Frisheid als contrast bij ei en spek","edm1":"Witte Bordeaux bij de rijkheid","bg1":"Lichte rode wijn bij het spek","ar2":"Pinot Blanc bij de delicate saus"} },
+    { naam:"Lasagne", cat:"pasta", tags:["lasagne","lasagna"], wijnIds:["po1","bx1","cdr1","bz1","cb1"], waarom:{"po1":"Merlot bij de lagen vlees en tomatensaus","bx1":"Bordeaux bij de rijke kaassaus","cdr1":"Veelzijdige Rh\u00f4ne","bz1":"Fruity en soepel bij lasagne","cb1":"Corbi\u00e8res bij de gelaagdheid"} },
+    { naam:"Pizza", cat:"pasta", tags:["pizza","margherita","quattro"], wijnIds:["bg1","po1","ro2","cdr1","bz1"], waarom:{"bg1":"Lichte Gamay bij pizza","po1":"Soepele Merlot bij de tomatensaus","ro2":"Ros\u00e9 is verfrissend bij pizza","cdr1":"Eenvoudige rode Rh\u00f4ne","bz1":"Fruity en betaalbaar"} },
+    { naam:"Risotto (paddenstoelen)", cat:"pasta", tags:["risotto","paddenstoel","champignon","eekhoorntjesbrood","risotto fungi"], wijnIds:["pn1","bg2","vt1","mb1","pw1"], waarom:{"pn1":"Pinot Noir bij de aardse smaken","bg2":"Elegante Gamay bij paddenstoelen","vt1":"Zachte Rh\u00f4ne bij de romigheid","mb1":"Chardonnay bij romige risotto","pw1":"Betaalbare Chardonnay optie"} },
+    { naam:"Risotto (zeevruchten)", cat:"pasta", tags:["risotto zeevruchten","risotto fruits de mer","risotto gambas"], wijnIds:["pc1","gs1","mu1","pw2","edm1"], waarom:{"pc1":"Picpoul bij de zeevruchten","gs1":"Frisheid bij de romigheid","mu1":"Mineraal bij schelpdieren","pw2":"Sauvignon bij de zeesmaak","edm1":"Witte Bordeaux complementeert"} },
+
+    // KAAS
+    { naam:"Kaasplankje / Fromage", cat:"kaas", tags:["kaas","fromage","kaasplank","kaasplankje","cheese"], wijnIds:["cdr1","bx1","sb1","vv1","sp1"], waarom:{"cdr1":"Veelzijdige rode wijn bij gemengd kaasplankje","bx1":"Bordeaux bij harde kazen","sb1":"Sancerre bij geitenkaas","vv1":"Vouvray bij diverse kazen","sp1":"Bubbels werken bij alle kazen"} },
+    { naam:"Geitenkaas / Ch\u00e8vre", cat:"kaas", tags:["geitenkaas","ch\u00e8vre","chevre"], wijnIds:["sb1","tr1","pw2","vv1"], waarom:{"sb1":"Sancerre is DE wijn bij geitenkaas","tr1":"Loire Sauvignon bij de frisheid","pw2":"Sauvignon Blanc bij de tang","vv1":"Vouvray bij zachte geitenkaas"} },
+    { naam:"Camembert / Brie", cat:"kaas", tags:["camembert","brie","zachte kaas"], wijnIds:["sp1","vv1","ct1","bg1","ro4"], waarom:{"sp1":"Bubbels snijden door de romigheid","vv1":"Vouvray bij de zachtheid","ct1":"Lichte Cabernet Franc bij camembert","bg1":"Gamay bij de mildheid","ro4":"Ros\u00e9 d'Anjou (halfdrog) bij brie"} },
+    { naam:"Comté / Gruyère / Harde kaas", cat:"kaas", tags:["comt\u00e9","gruy\u00e8re","harde kaas","oude kaas","gouda","emmental"], wijnIds:["ar1","vv1","cdr1","bx1","ag1"], waarom:{"ar1":"Riesling bij de nootachtige smaken","vv1":"Vouvray bij de complexiteit","cdr1":"Rode Rh\u00f4ne bij oude kaas","bx1":"Bordeaux bij rijpe kazen","ag1":"Gewurztraminer bij de intensiteit"} },
+    { naam:"Roquefort / Blauwe kaas", cat:"kaas", tags:["roquefort","blauwe kaas","gorgonzola","stilton","fourme"], wijnIds:["zw1","zw3","zw2","sp5"], waarom:{"zw1":"Zoete Monbazillac bij de ziltigheid","zw3":"Coteaux du Layon bij de scherpte","zw2":"Muscat bij de krachtige smaak","sp5":"Zoete Clairette bij het contrast"} },
+    { naam:"Raclette", cat:"kaas", tags:["raclette"], wijnIds:["ar1","ar2","gs1","bg1","sp2"], waarom:{"ar1":"Droge Riesling bij gesmolten kaas","ar2":"Pinot Blanc bij de rijkheid","gs1":"Frisse wijn snijdt door het vet","bg1":"Lichte rode Gamay als optie","sp2":"Cr\u00e9mant bij de gezelligheid"} },
+    { naam:"Fondue", cat:"kaas", tags:["fondue","kaasfondue"], wijnIds:["ar1","ar2","sp2","gs1","vv1"], waarom:{"ar1":"Riesling bij de gesmolten kaas","ar2":"Pinot Blanc complementeert","sp2":"Bubbels als contrast bij vet","gs1":"Frisheid bij de romigheid","vv1":"Vouvray bij de zachtheid"} },
+
+    // GROENTE & VEGETARISCH
+    { naam:"Salade (groen / gemengd)", cat:"groente", tags:["salade","sla","groene salade","gemengde salade","c\u00e9sar"], wijnIds:["pw2","gs1","ro2","mu1","tr1"], waarom:{"pw2":"Frisse Sauvignon bij de vinaigrette","gs1":"Aromatisch en licht","ro2":"Ros\u00e9 bij zomerse salade","mu1":"Mineraal en fris","tr1":"Loire Sauvignon complementeert"} },
+    { naam:"Ratatouille", cat:"groente", tags:["ratatouille","groentestoofpot","provencaals"], wijnIds:["ro1","cdr1","vt1","st1","cdp1"], waarom:{"ro1":"Provence ros\u00e9 bij provencaalse groenten","cdr1":"Rode Rh\u00f4ne bij de mediterrane smaken","vt1":"Ventoux bij de kruidige groenten","st1":"Languedoc kruiden matchen","cdp1":"Provence rood bij de garrigue"} },
+    { naam:"Quiche Lorraine", cat:"groente", tags:["quiche","lorraine","hartige taart","tarte"], wijnIds:["ar2","gs1","edm1","bg1","pw1"], waarom:{"ar2":"Pinot Blanc bij de romige vulling","gs1":"Fris bij het ei en spek","edm1":"Witte Bordeaux bij de botersmaak","bg1":"Lichte Gamay als rode optie","pw1":"Chardonnay bij de romigheid"} },
+    { naam:"Gratin Dauphinois / Aardappelgratin", cat:"groente", tags:["gratin","dauphinois","aardappelgratin","gratin aardappel"], wijnIds:["ar2","pw1","gs1","bg1","vv1"], waarom:{"ar2":"Pinot Blanc bij room en aardappel","pw1":"Chardonnay bij de rijkheid","gs1":"Frisheid als contrast","bg1":"Lichte Gamay als rode optie","vv1":"Vouvray bij de zachtheid"} },
+    { naam:"Couscous", cat:"groente", tags:["couscous","merguez","tajine","tagine","marokkaans","noord-afrikaans"], wijnIds:["cdr1","ro1","vt1","gs1","st1"], waarom:{"cdr1":"Kruidige Rh\u00f4ne bij de specerijen","ro1":"Ros\u00e9 bij de kruiding","vt1":"Zachte Ventoux bij het geheel","gs1":"Frisheid bij de warmte","st1":"Mediterrane kruiden matchen"} },
+
+    // DESSERT
+    { naam:"Cr\u00e8me br\u00fbl\u00e9e", cat:"dessert", tags:["cr\u00e8me br\u00fbl\u00e9e","creme brulee","custard","vla"], wijnIds:["zw1","zw3","sp5","zw2"], waarom:{"zw1":"Zoete Monbazillac bij de karamel","zw3":"Coteaux du Layon bij de vanille","sp5":"Zoete bubbels bij de textuur","zw2":"Muscat bij de romigheid"} },
+    { naam:"Chocoladetaart / Chocolade dessert", cat:"dessert", tags:["chocolade","chocoladetaart","fondant","brownie","mousse au chocolat"], wijnIds:["zw2","ch1","zw1"], waarom:{"zw2":"Muscat bij donkere chocolade","ch1":"Krachtige Cahors bij intense chocolade","zw1":"Zoete wijn bij de bitterheid"} },
+    { naam:"Tarte Tatin / Appeltaart", cat:"dessert", tags:["tarte tatin","appeltaart","appelgebak","tarte aux pommes","apple pie"], wijnIds:["zw3","sp5","vv1","zw1"], waarom:{"zw3":"Zoete Loire bij gekarameliseerde appel","sp5":"Zoete bubbels bij het fruit","vv1":"Vouvray demi-sec bij de appel","zw1":"Monbazillac bij de karamel"} },
+    { naam:"Fruit / Fruitsalade", cat:"dessert", tags:["fruit","fruitsalade","bessen","aardbeien","frambozen"], wijnIds:["sp5","zw2","ro4","sp2"], waarom:{"sp5":"Zoete bubbels bij vers fruit","zw2":"Muscat bij de fruitigheid","ro4":"Zoete ros\u00e9 bij rode vruchten","sp2":"Droge bubbels bij fruitsalade"} },
+
+    // BBQ & GRILL
+    { naam:"BBQ / Gegrild vlees", cat:"bbq", tags:["bbq","barbecue","grill","gegrild","brochette","spies"], wijnIds:["cdr1","cb1","po3","ro1","bx1"], waarom:{"cdr1":"Veelzijdige Rh\u00f4ne bij alle grillgerechten","cb1":"Corbi\u00e8res bij de rokerigheid","po3":"Syrah bij gegrild vlees","ro1":"Ros\u00e9 is dé BBQ-wijn","bx1":"Bordeaux bij de char"} },
+    { naam:"Worstjes / Saucisses (merguez, chipolata)", cat:"bbq", tags:["worst","worstje","saucisse","merguez","chipolata","braadworst"], wijnIds:["bg1","ro2","cdr1","vt1","bz1"], waarom:{"bg1":"Gamay bij de vettigheid van worst","ro2":"Ros\u00e9 bij merguez","cdr1":"Rh\u00f4ne bij de kruiding","vt1":"Zachte Ventoux bij chipolata","bz1":"Fruity Buzet bij braadworst"} },
+    { naam:"Spare ribs", cat:"bbq", tags:["spareribs","spare ribs","ribs","ribben"], wijnIds:["po3","cb1","cdr1","ch1","ft1"], waarom:{"po3":"Kruidige Syrah bij de BBQ-saus","cb1":"Stevige Corbi\u00e8res bij de rokerigheid","cdr1":"Fruitige Rh\u00f4ne bij de zoete saus","ch1":"Malbec bij de intensiteit","ft1":"Rustieke Fitou bij de vettigheid"} },
+
+    // AZIATISCH
+    { naam:"Thaise curry (groen/rood)", cat:"aziatisch", tags:["curry","thais","thai","rode curry","groene curry","panang"], wijnIds:["gs1","ag1","vy1","ar1","ro2"], waarom:{"gs1":"Aromatisch en fris bij de kruiding","ag1":"Gewurztraminer bij de specerijen","vy1":"Ronde Viognier bij de kokos","ar1":"Riesling bij de pittigheid","ro2":"Frisse ros\u00e9 als verkoeling"} },
+    { naam:"Wok / Roerbak", cat:"aziatisch", tags:["wok","roerbak","stir fry","noedels","bami","nasi"], wijnIds:["gs1","ro2","pw2","bg1","ar1"], waarom:{"gs1":"Fris en aromatisch bij de wok","ro2":"Ros\u00e9 bij de variatie","pw2":"Sauvignon bij de lichte smaken","bg1":"Gamay bij de groenten","ar1":"Riesling bij sojasaus"} },
+    { naam:"Dim sum / Dumplings", cat:"aziatisch", tags:["dim sum","dumplings","gyoza","chinese","ha kao"], wijnIds:["sp2","gs1","ar2","pw2","mu1"], waarom:{"sp2":"Bubbels bij de luchtigheid","gs1":"Aromatisch bij gestoomde dim sum","ar2":"Pinot Blanc bij de delicaatheid","pw2":"Fris bij de dipsausjes","mu1":"Mineraal bij zeevruchtendumplings"} },
+    { naam:"Pad Thai", cat:"aziatisch", tags:["pad thai","thai noedels"], wijnIds:["gs1","ar1","vy1","ro2","ag1"], waarom:{"gs1":"Fris bij de zoet-zure smaken","ar1":"Riesling bij de limoen en pinda","vy1":"Viognier bij de ronde smaken","ro2":"Ros\u00e9 bij de lichte kruiding","ag1":"Gewurztraminer bij de complexiteit"} },
+    { naam:"Indiaas / Tikka Masala / Tandoori", cat:"aziatisch", tags:["indiaas","tikka","masala","tandoori","vindaloo","korma","naan","biryani"], wijnIds:["gs1","ag1","vy1","cdr1","ro2"], waarom:{"gs1":"Frisheid bij de kruiden","ag1":"Gewurztraminer bij de specerijen","vy1":"Viognier bij de romige sauzen","cdr1":"Fruitige rode bij milde curry","ro2":"Ros\u00e9 bij de variatie"} },
+
+    // APERITIEF & HAPJES
+    { naam:"Aperitief / Borrel", cat:"hapjes", tags:["aperitief","borrel","ap\u00e9ro","hapje","bittergarnituur","amuse","tapas","antipasti"], wijnIds:["sp1","sp2","ro1","gs1","sp4"], waarom:{"sp1":"Cr\u00e9mant is ideaal als aperitief","sp2":"Bubbels bij de gezelligheid","ro1":"Ros\u00e9 bij diverse hapjes","gs1":"Fris en ongecompliceerd","sp4":"Betaalbare bubbels voor de borrel"} },
+    { naam:"Charcuterie / Vleeswaren", cat:"hapjes", tags:["charcuterie","vleeswaren","salami","ham","proscuitto","saucisson","rillettes","pat\u00e9","terrine"], wijnIds:["bg1","ct1","bp1","cdr1","ro1"], waarom:{"bg1":"Gamay bij de vettigheid","ct1":"Cabernet Franc bij p\u00e2t\u00e9 en rillettes","bp1":"Bourgueil bij saucisson","cdr1":"Rh\u00f4ne bij gemengde charcuterie","ro1":"Ros\u00e9 bij zomercharcuterie"} },
+    { naam:"Bruschetta / Crostini", cat:"hapjes", tags:["bruschetta","crostini","toast","brood"], wijnIds:["pw2","ro2","bg1","gs1","pc1"], waarom:{"pw2":"Sauvignon bij tomatbruschetta","ro2":"Ros\u00e9 bij mediterrane hapjes","bg1":"Gamay bij de lichte smaken","gs1":"Fris en aromatisch","pc1":"Picpoul bij vis-bruschetta"} },
+
+    // SPECIALE GELEGENHEDEN
+    { naam:"Feestmaal / Kerst / Nieuwjaar", cat:"feest", tags:["feest","kerst","nieuwjaar","oud en nieuw","r\u00e9veillon","verjaardag","speciale gelegenheid"], wijnIds:["sp3","sp1","md1","cb2","mb1"], waarom:{"sp3":"Cr\u00e9mant de Bourgogne voor de toast","sp1":"Elegante bubbels bij het feest","md1":"Mooie M\u00e9doc bij het hoofdgerecht","cb2":"Chablis bij de vis-gang","mb1":"Chardonnay bij feestelijke gerechten"} },
+    { naam:"Foie gras", cat:"feest", tags:["foie gras","ganzenlever","eendenlever"], wijnIds:["zw1","zw3","ag1","sp3","vv1"], waarom:{"zw1":"Zoete Monbazillac is klassiek bij foie gras","zw3":"Coteaux du Layon bij de rijkheid","ag1":"Gewurztraminer vendanges tardives stijl","sp3":"Cr\u00e9mant bij het feestelijke","vv1":"Vouvray demi-sec bij de textuur"} },
+];
+
+// === CATEGORIES ===
+const categories = [
+    { id:"vlees", label:"Vlees", icon:"&#129385;" },
+    { id:"vis", label:"Vis & Zeevruchten", icon:"&#128031;" },
+    { id:"pasta", label:"Pasta & Rijst", icon:"&#127837;" },
+    { id:"kaas", label:"Kaas", icon:"&#129472;" },
+    { id:"groente", label:"Groente & Veg", icon:"&#129388;" },
+    { id:"bbq", label:"BBQ & Grill", icon:"&#128293;" },
+    { id:"aziatisch", label:"Aziatisch", icon:"&#129379;" },
+    { id:"hapjes", label:"Hapjes & Borrel", icon:"&#127867;" },
+    { id:"dessert", label:"Dessert", icon:"&#127856;" },
+    { id:"feest", label:"Feest", icon:"&#127878;" },
+];
+
+// === APP LOGIC ===
+const searchInput = document.getElementById('searchInput');
+const resultsDiv = document.getElementById('results');
+const catsDiv = document.getElementById('categories');
+let activeCategory = null;
+
+// Render categories
+catsDiv.innerHTML = categories.map(c =>
+    `<button class="cat-btn" data-cat="${c.id}">${c.icon} ${c.label}</button>`
+).join('');
+
+catsDiv.addEventListener('click', e => {
+    const btn = e.target.closest('.cat-btn');
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    if (activeCategory === cat) {
+        activeCategory = null;
+        btn.classList.remove('active');
+        searchInput.value = '';
+        showWelcome();
+    } else {
+        activeCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        searchInput.value = '';
+        showCategory(cat);
+    }
+});
+
+searchInput.addEventListener('input', () => {
+    activeCategory = null;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    const q = searchInput.value.trim().toLowerCase();
+    if (q.length < 2) { showWelcome(); return; }
+    const results = searchDishes(q);
+    renderResults(results);
+});
+
+function searchDishes(query) {
+    const terms = query.split(/\s+/);
+    return dishes.map(d => {
+        let score = 0;
+        const naamLow = d.naam.toLowerCase();
+        const tagsJoined = d.tags.join(' ');
+        for (const t of terms) {
+            if (naamLow.includes(t)) score += 10;
+            if (tagsJoined.includes(t)) score += 5;
+        }
+        return { dish: d, score };
+    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+}
+
+function showCategory(cat) {
+    const results = dishes.filter(d => d.cat === cat).map(d => ({ dish: d, score: 10 }));
+    renderResults(results);
+}
+
+function showWelcome() {
+    resultsDiv.innerHTML = `
+        <div class="welcome">
+            <div class="icon">&#127863;</div>
+            <h2>Welkom!</h2>
+            <p>Zoek een gerecht of kies een categorie om te beginnen.</p>
+            <p style="margin-top:0.5rem; font-size:0.8rem;">Wijnen beschikbaar bij Leclerc, Intermarch\u00e9, Super U & Carrefour</p>
+        </div>`;
+}
+
+function renderResults(results) {
+    if (results.length === 0) {
+        resultsDiv.innerHTML = `
+            <div class="no-results">
+                <div class="icon">&#128533;</div>
+                <p>Geen gerechten gevonden. Probeer een andere zoekopdracht.</p>
+                <p style="margin-top:0.5rem; font-size:0.8rem;">Tip: zoek op 'steak', 'vis', 'pasta', 'kaas' enz.</p>
+            </div>`;
+        return;
+    }
+
+    resultsDiv.innerHTML = results.map(r => {
+        const d = r.dish;
+        const dishWines = d.wijnIds.map(id => wines.find(w => w.id === id)).filter(Boolean);
+        // Sort by price ascending
+        dishWines.sort((a, b) => a.prijs - b.prijs);
+
+        return `
+            <div class="result-dish">
+                <div class="dish-name">${d.naam}
+                    ${r.score >= 10 ? '<span class="match-score score-perfect">Perfecte match</span>' : '<span class="match-score score-good">Goede match</span>'}
+                </div>
+                <div class="dish-desc">${getCatLabel(d.cat)}</div>
+                <div class="wines-grid">
+                    ${dishWines.map((w, i) => renderWineCard(w, d.waarom[w.id], i === 0)).join('')}
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function renderWineCard(w, reason, isCheapest) {
+    const typeClass = w.type === 'rood' ? 'type-rood' : w.type === 'wit' ? 'type-wit' : w.type === 'ros\u00e9' ? 'type-rose' : 'type-mousseux';
+    const typeLabel = w.type === 'rood' ? 'Rood' : w.type === 'wit' ? (w.zoet ? 'Zoet wit' : 'Wit') : w.type === 'ros\u00e9' ? 'Ros\u00e9' : 'Mousseux';
+
+    return `
+        <div class="wine-card" ${isCheapest ? 'style="border-color: rgba(125,189,106,0.3);"' : ''}>
+            <span class="wine-type ${typeClass}">${typeLabel}</span>
+            ${isCheapest ? '<span class="wine-type" style="background:rgba(125,189,106,0.2);color:#7dbd6a;">Beste prijs</span>' : ''}
+            <div class="wine-name">${w.naam}</div>
+            <div class="wine-region">${w.detail} \u2014 ${w.regio} (${w.druif})</div>
+            <div class="wine-why">${reason || ''}</div>
+            <div class="wine-price">\u00b1 \u20ac${w.prijs.toFixed(2)}</div>
+            <div class="wine-shops">
+                ${w.winkels.map(s => {
+                    const cls = s === 'Leclerc' ? 'shop-leclerc' : s === 'Intermarch\u00e9' ? 'shop-intermarche' : s === 'Super U' ? 'shop-superu' : 'shop-carrefour';
+                    return `<span class="shop-tag ${cls}">${s}</span>`;
+                }).join('')}
+            </div>
+        </div>`;
+}
+
+function getCatLabel(cat) {
+    const c = categories.find(c => c.id === cat);
+    return c ? `${c.icon} ${c.label}` : '';
+}
+</script>
+</body>
+</html>
